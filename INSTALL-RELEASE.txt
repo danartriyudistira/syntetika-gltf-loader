@@ -1,7 +1,7 @@
 ===========================================================
  SYNTETIKA glTF LOADER - PLUGIN RESOLUME ARENA
  Instalasi & Panduan Singkat
- Versi 1.0.0
+ Versi 1.1.0
 ===========================================================
 
 Isi paket:
@@ -57,6 +57,18 @@ Setelah menambah/mengganti DLL, Arena harus di-restart.
                      Show Environment Background
 - TexQuality       : Full / Half / Quarter (hemat VRAM)
 - RenderScale      : 0.25..1.0 (hemat fill-rate di resolusi tinggi)
+
+RENDER MODE: POINT CLOUD
+- Render Mode = Point Cloud -> model yang sama dirender sebagai titik 3D
+  (tetap memakai transform, kamera, animasi, Spin BPM, environment).
+- Parameter yang muncul saat mode ini:
+    Point Size         0.5..24
+    Point Color        Position / Normal / Depth / Mono
+    Point Softness     0..1
+    Point Depth Range  0.5..20
+    Point Tint         color picker (warna untuk mode Mono)
+    Tint Source Colors on/off (tint juga untuk mode lain)
+- Jumlah titik = jumlah vertex model.
 
 Tip: model statis tidak memakan biaya animasi; model yang sama
 dipakai di beberapa clip hanya di-upload sekali (resource sharing).

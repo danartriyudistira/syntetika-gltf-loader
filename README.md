@@ -13,8 +13,7 @@ Syntetika FFGL/
 │  └─ tinygltf/            # tinygltf 2.9.7 + json.hpp + stb_image.h
 ├─ assets/                 # model uji (tidak di-commit, lihat assets/README.md)
 ├─ plugins/
-│  ├─ GltfLoader/          # SOURCE 3D glTF/GLB (PBR, animasi, IBL, alpha)
-│  └─ GltfPointCloud/      # EFFECT: render model sebagai point cloud di atas input
+│  └─ GltfLoader/          # SOURCE 3D glTF/GLB (PBR, animasi, IBL, alpha, point cloud)
 ├─ tests/                  # gltf_probe (parser test)
 └─ bin/                    # hasil build (DLL siap copy)
 ```
@@ -152,7 +151,7 @@ Prasyarat Windows: Visual Studio 2022 (MSVC x64), CMake ≥ 3.20. GLEW sudah dib
 cd "C:\Users\holut\OneDrive\Desktop\Syntetika FFGL"
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
-# hasil: bin\GltfLoader.dll, bin\GltfPointCloud.dll (+ gltf_probe.exe)
+# hasil: bin\GltfLoader.dll (+ gltf_probe.exe)
 ```
 
 Proyek ini memakai:
@@ -179,7 +178,6 @@ C:\Users\holut\OneDrive\Documents\Resolume Arena\Extra Effects
 
 Lalu **restart Resolume**:
 - `GltfLoader` → tab **Sources** → "glTF Loader"
-- `GltfPointCloud` → daftar **Effects** → "glTF Point Cloud"
 
 Debug:
 - `FFGLLog::LogToHost("pesan")` → muncul di log Resolume (Help → Show Log).
@@ -206,15 +204,20 @@ Debug:
 
 ## 8. Plugin di project ini
 
-### GltfPointCloud (effect)
-- **Efek 2D**: mengubah output layer (mis. source glTF Loader) menjadi grid titik.
-- Tidak memuat model 3D dan tidak punya parameter transform/kamera/model.
-- Parameter: `Density`, `Dot Size`, `Feather`, `Threshold`, `Jitter`,
-  `Twinkle`, `Shape` (Circle/Square/Diamond), `Color Mode`
-  (Source/Luma/Mono), `DotColor`, `Background`
-  (Transparent/Black/White/Input).
-- `Twinkle` memakai BPM (`phase`) untuk kedipan titik.
-- Bisa dipakai di video/footage apa pun, bukan hanya hasil glTF Loader.
+### Render Mode: Point Cloud (di GltfLoader)
+- `Render Mode`: **Solid** (PBR seperti biasa) atau **Point Cloud**.
+- Model yang sama dirender sebagai titik 3D (`GL_POINTS`) — tetap memakai
+  transform, kamera, animasi/skinning, Spin BPM, dan environment yang sama.
+- Parameter (hanya tampil saat Point Cloud):
+  - `Point Size` 0.5–24
+  - `Point Color` mode: Position / Normal / Depth / Mono
+  - `Point Softness` 0–1
+  - `Point Depth Range` 0.5–20
+  - `Point Tint` (color picker) — warna untuk mode Mono
+  - `Tint Source Colors` — jika on, warna tint juga mengalikan mode
+    Position/Normal/Depth
+- Catatan: jumlah titik = jumlah vertex model. Model padat (Helmet ~14.5k)
+  memberi hasil rapat; low-poly terlihat lebih sparse.
 
 ### GltfLoader (source)
 - Parameter `ModelPath` bertipe **FF_TYPE_FILE** (bukan TEXT) → Resolume menampilkan

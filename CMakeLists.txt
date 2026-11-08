@@ -63,8 +63,6 @@ target_compile_options(ffgl_common PRIVATE /bigobj)
 add_ffgl_plugin(GltfLoader plugins/GltfLoader/GltfLoader.cpp)
 target_link_libraries(GltfLoader PRIVATE ffgl_common)
 
-add_ffgl_plugin(GltfPointCloud plugins/GltfPointCloud/PointCloud.cpp)
-
 # ---------------------------------------------------------------------------
 # Console tool: parse a glTF/GLB and print scene statistics (no OpenGL).
 #   cmake --build build --config Release --target gltf_probe

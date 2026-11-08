@@ -44,6 +44,8 @@ struct GltfRenderParams
 	int pointColorMode{ 0 }; // 0 position, 1 normal, 2 depth, 3 mono
 	float pointSoftness{ 0.5f };
 	float pointDepthScale{ 1.0f };
+	glm::vec3 pointColor{ 1.0f, 1.0f, 1.0f };
+	bool tintSource{ false };
 
 	// Host input (effects)
 	GLuint inputTexture{ 0 };

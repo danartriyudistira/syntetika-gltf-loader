@@ -349,6 +349,8 @@ uniform float uPointSize;
 uniform int uColorMode;
 uniform vec3 uCameraPos;
 uniform float uDepthScale;
+uniform vec4 PointColor;
+uniform bool TintSource;
 
 out vec3 vColor;
 
@@ -372,17 +374,20 @@ void main()
 	gl_PointSize = uPointSize;
 
 	vec3 color;
-	if( uColorMode == 1 )
-		color = normalize( uNormalMatrix * normal ) * 0.5 + 0.5;
+	if( uColorMode == 3 )
+		color = PointColor.rgb;
 	else if( uColorMode == 2 )
 	{
 		float dist = clamp( length( uCameraPos - world.xyz ) * uDepthScale, 0.0, 1.0 );
 		color = vec3( 1.0 - dist, 0.35 + 0.65 * ( 1.0 - dist ), dist );
 	}
-	else if( uColorMode == 3 )
-		color = vec3( 0.85, 0.87, 0.9 );
+	else if( uColorMode == 1 )
+		color = normalize( uNormalMatrix * normal ) * 0.5 + 0.5;
 	else
 		color = position.xyz * 0.5 + 0.5;
+
+	if( TintSource && uColorMode != 3 )
+		color *= PointColor.rgb;
 
 	vColor = color;
 }
@@ -1261,6 +1266,8 @@ void GltfRenderer::Render( ProcessOpenGLStruct* pGL, const GltfScene& scene, con
 		const GLint pointCameraLocation = pointShader.FindUniform( "uCameraPos" );
 		const GLint pointDepthScaleLocation = pointShader.FindUniform( "uDepthScale" );
 		const GLint pointSoftnessLocation = pointShader.FindUniform( "uSoftness" );
+		const GLint pointColorLocation = pointShader.FindUniform( "PointColor" );
+		const GLint tintSourceLocation = pointShader.FindUniform( "TintSource" );
 
 		if( pointSizeLocation >= 0 )
 			glUniform1f( pointSizeLocation, params.pointSize );
@@ -1272,6 +1279,10 @@ void GltfRenderer::Render( ProcessOpenGLStruct* pGL, const GltfScene& scene, con
 			glUniform1f( pointDepthScaleLocation, params.pointDepthScale );
 		if( pointSoftnessLocation >= 0 )
 			glUniform1f( pointSoftnessLocation, params.pointSoftness );
+		if( pointColorLocation >= 0 )
+			glUniform4f( pointColorLocation, params.pointColor.r, params.pointColor.g, params.pointColor.b, 1.0f );
+		if( tintSourceLocation >= 0 )
+			glUniform1i( tintSourceLocation, params.tintSource ? 1 : 0 );
 
 		glEnable( GL_PROGRAM_POINT_SIZE );
 		glEnable( GL_BLEND );

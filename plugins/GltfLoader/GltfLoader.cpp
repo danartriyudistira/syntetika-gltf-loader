@@ -302,6 +302,52 @@ GltfLoader::GltfLoader()
 	AddParam( environmentModeParam );
 	SetParamDisplayName( static_cast< unsigned int >( params.size() - 1 ), "Env Mode", false );
 
+	// ---- Point cloud render mode (appended last to keep param indices stable)
+	std::vector< ffglqs::ParamOption::Option > renderModes = {
+		{ "Solid", 0.0f },
+		{ "Point Cloud", 1.0f },
+	};
+
+	renderModeParam = ffglqs::ParamOption::Create( "RenderMode", renderModes, 0 );
+	AddParam( renderModeParam );
+	SetParamDisplayName( static_cast< unsigned int >( params.size() - 1 ), "Render Mode", false );
+	// Render Mode stays visible; only the point settings are toggled with it.
+
+	pointSizeParam = addRange( "PointSize", "Point Size", 3.0f, 0.5f, 24.0f );
+	pointParamIndices.push_back( static_cast< unsigned int >( params.size() - 1 ) );
+
+	std::vector< ffglqs::ParamOption::Option > pointColorModes = {
+		{ "Position", 0.0f },
+		{ "Normal", 1.0f },
+		{ "Depth", 2.0f },
+		{ "Mono", 3.0f },
+	};
+
+	pointColorModeParam = ffglqs::ParamOption::Create( "PointColorMode", pointColorModes, 0 );
+	AddParam( pointColorModeParam );
+	SetParamDisplayName( static_cast< unsigned int >( params.size() - 1 ), "Point Color", false );
+	pointParamIndices.push_back( static_cast< unsigned int >( params.size() - 1 ) );
+
+	pointSoftnessParam = addRange( "PointSoftness", "Point Softness", 0.5f, 0.0f, 1.0f );
+	pointParamIndices.push_back( static_cast< unsigned int >( params.size() - 1 ) );
+
+	pointDepthRangeParam = addRange( "PointDepthRange", "Point Depth Range", 4.0f, 0.5f, 20.0f );
+	pointParamIndices.push_back( static_cast< unsigned int >( params.size() - 1 ) );
+
+	const unsigned int hueStart = static_cast< unsigned int >( params.size() );
+	AddHueColorParam( "PointTint" );
+	for( unsigned int i = 0; i < 4; ++i )
+		pointParamIndices.push_back( hueStart + i );
+
+	tintSourceParam = ffglqs::ParamBool::Create( "TintSource", false );
+	AddParam( tintSourceParam );
+	SetParamDisplayName( static_cast< unsigned int >( params.size() - 1 ), "Tint Source Colors", false );
+	pointParamIndices.push_back( static_cast< unsigned int >( params.size() - 1 ) );
+
+	// Hidden until Render Mode = Point Cloud.
+	for( unsigned int index : pointParamIndices )
+		SetParamVisibility( index, false, false );
+
 	showEnvironmentParam = ffglqs::ParamBool::Create( "ShowEnv", false );
 	AddParam( showEnvironmentParam );
 	SetParamDisplayName( static_cast< unsigned int >( params.size() - 1 ), "Show Environment Background", false );
@@ -410,6 +456,15 @@ FFResult GltfLoader::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 			RequestModel( currentResolvedPath, quality );
 	}
 
+	const int renderMode = static_cast< int >( renderModeParam->GetValue() + 0.5f );
+	if( renderMode != lastRenderMode )
+	{
+		lastRenderMode = renderMode;
+		const bool showPointParams = renderMode == 1;
+		for( unsigned int index : pointParamIndices )
+			SetParamVisibility( index, showPointParams, true );
+	}
+
 	// Stream the pending scene into VRAM with a per-frame time budget.
 	if( uploadingScene )
 	{
@@ -465,6 +520,28 @@ FFResult GltfLoader::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 		params.emissionBoost   = emissionBoostParam->GetValue();
 		params.alphaCutoff     = alphaCutoffParam->GetValue();
 		params.alphaMode       = static_cast< int >( alphaModeParam->GetValue() + 0.5f );
+
+		params.renderMode = renderMode;
+		if( renderMode == 1 )
+		{
+			params.pointSize       = pointSizeParam->GetValue();
+			params.pointColorMode  = static_cast< int >( pointColorModeParam->GetValue() + 0.5f );
+			params.pointSoftness   = pointSoftnessParam->GetValue();
+			params.pointDepthScale = 1.0f / std::max( 0.001f, pointDepthRangeParam->GetValue() );
+			params.tintSource      = tintSourceParam->GetValue() > 0.5f;
+
+			const auto hue = GetParam( "PointTint" );
+			const auto sat = GetParam( "PointTint_saturation" );
+			const auto bri = GetParam( "PointTint_brightness" );
+			if( hue && sat && bri )
+			{
+				float red   = 1.0f;
+				float green = 1.0f;
+				float blue  = 1.0f;
+				ffglex::HSVtoRGB( hue->GetValue(), sat->GetValue(), bri->GetValue(), red, green, blue );
+				params.pointColor = glm::vec3( red, green, blue );
+			}
+		}
 
 		renderer.Render( pGL, activeScene, currentViewport, params );
 		return FF_SUCCESS;

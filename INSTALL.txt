@@ -4,19 +4,17 @@
 ===========================================================
 
 Isi folder proyek:
-  bin\GltfLoader.dll       plugin SOURCE (hasil build)
-  bin\GltfPointCloud.dll   plugin EFFECT point cloud (hasil build)
-  libs\ffgl-common\        core bersama: parsing, renderer, base effect
-  plugins\GltfLoader\      entry plugin source
-  plugins\GltfPointCloud\  entry plugin effect
-  third_party\             glm + tinygltf + stb_image (header-only)
-  external\ffgl\           FFGL SDK + GLEW
-  assets\                  model uji (tidak di-commit, lihat assets\README.md)
-  tests\gltf_probe.cpp     tool tes parser glTF
-  CMakeLists.txt           build script
-  ffgl.def                 export plugMain
-  README.md                dokumentasi teknis
-  INSTALL.txt              file ini
+  bin\GltfLoader.dll     plugin SOURCE (hasil build)
+  libs\ffgl-common\      core: parsing, renderer, shader point cloud
+  plugins\GltfLoader\    source code plugin
+  third_party\           glm + tinygltf + stb_image (header-only)
+  external\ffgl\         FFGL SDK + GLEW
+  assets\                model uji (tidak di-commit, lihat assets\README.md)
+  tests\gltf_probe.cpp   tool tes parser glTF
+  CMakeLists.txt         build script
+  ffgl.def               export plugMain
+  README.md              dokumentasi teknis
+  INSTALL.txt            file ini
 
 
 -----------------------------------------------------------
@@ -39,9 +37,8 @@ Isi folder proyek:
    (buat folder "Extra Effects" jika belum ada)
 
 3) Jalankan Resolume Arena.
-4) Buka clip slot -> tab SOURCES -> pilih "glTF Loader":
-     source: pilih model lewat ModelPath.
-   Untuk point cloud: tambahkan effect "glTF Point Cloud" pada layer/clip.
+4) Buka clip slot -> tab SOURCES -> pilih "glTF Loader".
+   Pilih model lewat ModelPath; untuk point cloud ubah "Render Mode".
 
 Catatan: plugin hanya dibaca saat Arena start.
 Setelah menambah/mengganti DLL, Arena harus di-restart.
@@ -90,18 +87,16 @@ PERFORMA
   Texture Quality      Full / Half / Quarter (VRAM 1x/4x/16x)
   Render Scale         0.25..1.0 (resolusi render 3D)
 
-PLUGIN EFFECT: glTF POINT CLOUD (2D)
-  Mengubah input layer menjadi kumpulan titik (tidak memuat model).
-  Density              0..1 (kerapatan grid)
-  Dot Size             0..1
-  Feather              0..1
-  Threshold            0..1 (abaikan piksel gelap)
-  Jitter               0..1 (acak posisi titik)
-  Twinkle              0..1 (kedip mengikuti BPM)
-  Shape                Circle / Square / Diamond
-  Color Mode           Source / Luma / Mono
-  DotColor             warna untuk mode Mono
-  Background           Transparent / Black / White / Input
+RENDER MODE: POINT CLOUD
+  Render Mode          Solid / Point Cloud (default Solid)
+  Parameter berikut hanya tampil saat Point Cloud:
+    Point Size         0.5..24
+    Point Color        Position / Normal / Depth / Mono
+    Point Softness     0..1
+    Point Depth Range  0.5..20
+    Point Tint         color picker (warna mode Mono)
+    Tint Source Colors on/off (tint juga untuk mode lain)
+  Transform, kamera, animasi, Spin BPM, dan environment tetap berlaku.
 
 Catatan:
 - Loading model dan environment berjalan di background; model baru
@@ -121,7 +116,6 @@ Syarat: Visual Studio 2022 (MSVC x64) + CMake 3.20+
 
 Hasil:
   bin\GltfLoader.dll
-  bin\GltfPointCloud.dll
   build\Release\gltf_probe.exe (tool tes parser)
 
 Tes parser:

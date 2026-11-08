@@ -85,6 +85,14 @@ private:
 	std::shared_ptr< ffglqs::ParamRange > iblIntensityParam;
 	std::shared_ptr< ffglqs::ParamRange > environmentRotationParam;
 	std::shared_ptr< ffglqs::ParamOption > environmentModeParam;
+	std::shared_ptr< ffglqs::ParamOption > renderModeParam;
+	std::shared_ptr< ffglqs::ParamRange > pointSizeParam;
+	std::shared_ptr< ffglqs::ParamOption > pointColorModeParam;
+	std::shared_ptr< ffglqs::ParamRange > pointSoftnessParam;
+	std::shared_ptr< ffglqs::ParamRange > pointDepthRangeParam;
+	std::shared_ptr< ffglqs::ParamBool > tintSourceParam;
+	std::vector< unsigned int > pointParamIndices;
+	int lastRenderMode{ 0 };
 	std::shared_ptr< ffglqs::ParamBool > showEnvironmentParam;	std::shared_ptr< ffglqs::ParamOption > textureQualityParam;
 	std::shared_ptr< ffglqs::ParamRange > renderScaleParam;
 	std::shared_ptr< ffglqs::ParamRange > roughnessScaleParam;
