@@ -90,15 +90,18 @@ PERFORMA
   Texture Quality      Full / Half / Quarter (VRAM 1x/4x/16x)
   Render Scale         0.25..1.0 (resolusi render 3D)
 
-PLUGIN EFFECT: glTF POINT CLOUD
-  ModelPath            model yang dirender sebagai titik
-  Point Size           0.5..24
-  Color Mode           Position / Normal / Depth / Mono
-  Softness             0..1 (bentuk titik)
-  Depth Range          0.5..20 (skala warna depth)
-  Show Input           tampilkan video input sebagai background
-  Input Opacity        0..1
-  + transform, kamera, animasi, Texture Quality, Render Scale
+PLUGIN EFFECT: glTF POINT CLOUD (2D)
+  Mengubah input layer menjadi kumpulan titik (tidak memuat model).
+  Density              0..1 (kerapatan grid)
+  Dot Size             0..1
+  Feather              0..1
+  Threshold            0..1 (abaikan piksel gelap)
+  Jitter               0..1 (acak posisi titik)
+  Twinkle              0..1 (kedip mengikuti BPM)
+  Shape                Circle / Square / Diamond
+  Color Mode           Source / Luma / Mono
+  DotColor             warna untuk mode Mono
+  Background           Transparent / Black / White / Input
 
 Catatan:
 - Loading model dan environment berjalan di background; model baru

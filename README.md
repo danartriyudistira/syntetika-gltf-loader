@@ -207,12 +207,14 @@ Debug:
 ## 8. Plugin di project ini
 
 ### GltfPointCloud (effect)
-- Render model glTF sebagai titik (`GL_POINTS`), di atas input layer.
-- Parameter tambahan: `Point Size` (0.5–24), `Color Mode` (Position / Normal /
-  Depth / Mono), `Softness`, `Depth Range`.
-- Parameter bersama effect: `Show Input` (video sebagai background),
-  `Input Opacity`, transform, kamera, animasi, Texture Quality, Render Scale.
-- Sumber input: video clip, Video Router, gambar, dsb.
+- **Efek 2D**: mengubah output layer (mis. source glTF Loader) menjadi grid titik.
+- Tidak memuat model 3D dan tidak punya parameter transform/kamera/model.
+- Parameter: `Density`, `Dot Size`, `Feather`, `Threshold`, `Jitter`,
+  `Twinkle`, `Shape` (Circle/Square/Diamond), `Color Mode`
+  (Source/Luma/Mono), `DotColor`, `Background`
+  (Transparent/Black/White/Input).
+- `Twinkle` memakai BPM (`phase`) untuk kedipan titik.
+- Bisa dipakai di video/footage apa pun, bukan hanya hasil glTF Loader.
 
 ### GltfLoader (source)
 - Parameter `ModelPath` bertipe **FF_TYPE_FILE** (bukan TEXT) → Resolume menampilkan

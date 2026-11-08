@@ -45,7 +45,6 @@ set(THIRD_PARTY ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 add_library(ffgl_common STATIC
     libs/ffgl-common/GltfModel.cpp
     libs/ffgl-common/GltfRenderer.cpp
-    libs/ffgl-common/GltfEffectBase.cpp
     libs/ffgl-common/tinygltf_impl.cpp
 )
 target_include_directories(ffgl_common PUBLIC
@@ -65,7 +64,6 @@ add_ffgl_plugin(GltfLoader plugins/GltfLoader/GltfLoader.cpp)
 target_link_libraries(GltfLoader PRIVATE ffgl_common)
 
 add_ffgl_plugin(GltfPointCloud plugins/GltfPointCloud/PointCloud.cpp)
-target_link_libraries(GltfPointCloud PRIVATE ffgl_common)
 
 # ---------------------------------------------------------------------------
 # Console tool: parse a glTF/GLB and print scene statistics (no OpenGL).
