@@ -1,0 +1,110 @@
+===========================================================
+ SYNTETIKA glTF LOADER - PLUGIN RESOLUME ARENA
+ Instalasi & Panduan Singkat
+ Versi 1.0.0
+===========================================================
+
+Isi paket:
+  GltfLoader.dll       plugin SOURCE untuk Resolume Arena
+  INSTALL-RELEASE.txt  file ini
+  README.md            dokumentasi teknis
+
+
+-----------------------------------------------------------
+1. SYARAT
+-----------------------------------------------------------
+- Windows 64-bit
+- Resolume Arena 7.3.1 atau lebih baru (diuji di 7.28.0)
+- GPU dengan OpenGL 4.1+
+- Tidak perlu install runtime tambahan (DLL statically linked)
+
+
+-----------------------------------------------------------
+2. INSTALASI
+-----------------------------------------------------------
+1) Tutup Resolume Arena.
+2) Copy GltfLoader.dll ke folder plugin Resolume:
+
+     C:\Users\<USERNAME>\Documents\Resolume Arena\Extra Effects
+
+   (kalau folder belum ada, buat folder "Extra Effects"
+    di dalam folder "Resolume Arena")
+
+3) Jalankan Resolume Arena.
+4) Buka clip slot -> tab SOURCES -> pilih "glTF Loader".
+
+Catatan: plugin hanya dibaca saat Arena start.
+Setelah menambah/mengganti DLL, Arena harus di-restart.
+
+
+-----------------------------------------------------------
+3. CARA PAKAI CEPAT
+-----------------------------------------------------------
+- ModelPath        : pilih file .glb / .gltf
+                     (loading berjalan di background; model muncul
+                      beberapa frame kemudian)
+- Transform        : Position X/Y/Z, Rotation X/Y/Z, Scale, Spin (BPM)
+- Camera           : Camera Yaw / Pitch / Distance, Exposure
+- Material         : Roughness, Metallic, Opacity, Emission,
+                     Alpha Mode (Opaque / Alpha Test / Blend), Alpha Cutoff
+- AlphaMapPath     : file PNG/JPG sebagai mask alpha (opsional)
+- NormalStrength   : kekuatan normal map
+- Animation        : 0 = off, 1..N = pilih clip animasi
+                     AnimationSpeed 0..3
+- Environment Map  : .hdr / .jpg / .png / .bmp / .tga (equirect)
+                     IBL Intensity 0..3, Env Rotation -180..180,
+                     Env Mode: Auto / Procedural / Off,
+                     Show Environment Background
+- TexQuality       : Full / Half / Quarter (hemat VRAM)
+- RenderScale      : 0.25..1.0 (hemat fill-rate di resolusi tinggi)
+
+Tip: model statis tidak memakan biaya animasi; model yang sama
+dipakai di beberapa clip hanya di-upload sekali (resource sharing).
+
+
+-----------------------------------------------------------
+4. TROUBLESHOOTING
+-----------------------------------------------------------
+Plugin tidak muncul:
+  - Pastikan DLL 64-bit (paket ini sudah 64-bit).
+  - Restart Arena setelah copy DLL.
+  - Jika Windows memblokir file unduhan: klik kanan DLL >
+    Properties > Unblock.
+  - Cek Help > Show Log di Arena.
+
+Clip hitam / model tidak muncul:
+  - Pastikan path model benar dan file berekstensi .glb/.gltf.
+  - Model besar butuh beberapa frame untuk muncul (async upload).
+  - Coba Env Mode = Procedural untuk memastikan modelnya sendiri
+    yang bermasalah atau environment-nya.
+
+Model terlihat transparan / bolong:
+  - Alpha Mode default "Alpha Test" dengan cut-off 0.5; atur
+    Alpha Cutoff atau pilih Opaque jika tidak ingin cutout.
+
+Performa berat:
+  - Turunkan Render Scale dan/atau Texture Quality.
+  - Matikan animasi jika tidak perlu.
+
+Tidak bisa menimpa DLL saat copy:
+  - Resolume masih berjalan dan mengunci DLL. Tutup Arena dulu.
+
+
+-----------------------------------------------------------
+5. KETERBATASAN VERSI INI
+-----------------------------------------------------------
+- Blend mode belum melakukan sorting primitive (gunakan Alpha Test
+  untuk cutout).
+- Slider material bersifat global (semua material kena).
+- Animasi skeletal maksimum 96 joint per draw.
+- CUBICSPLINE didekati linear.
+- Belum ada shadow, bloom, atau LUT grading.
+- Resource sharing mengasumsikan satu OpenGL context (kondisi Arena).
+
+
+-----------------------------------------------------------
+6. LISENSI / KREDIT
+-----------------------------------------------------------
+Plugin: Syntetika
+Third-party: tinygltf (MIT), glm (MIT), stb_image (public domain),
+FFGL SDK (Resolume/FreeFrame).
