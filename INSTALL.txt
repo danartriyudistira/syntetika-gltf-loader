@@ -1,235 +1,163 @@
 ===========================================================
- SYNTETIKA FFGL - PLUGIN RESOLUME ARENA
- Cara Instalasi
+ SYNTETIKA glTF LOADER - FFGL PLUGIN UNTUK RESOLUME ARENA
+ Panduan Instalasi & Penggunaan
 ===========================================================
 
-Isi folder:
-  bin\PulseWarp.dll      plugin EFFECT
-  bin\MandalaGen.dll     plugin SOURCE (generator)
-  bin\GltfLoader.dll     plugin SOURCE (3D glTF/GLB loader)
-  plugins\               source code semua plugin
-  third_party\           glm + tinygltf (header-only)
+Isi folder proyek:
+  bin\GltfLoader.dll     plugin SOURCE (hasil build)
+  plugins\GltfLoader\    source code plugin
+  third_party\           glm + tinygltf + stb_image (header-only)
   external\ffgl\         FFGL SDK + GLEW
-  assets\                model contoh (Box.glb, Triangle.gltf, DamagedHelmet.glb)
+  assets\                model uji (tidak di-commit, lihat assets\README.md)
+  tests\gltf_probe.cpp   tool tes parser glTF
   CMakeLists.txt         build script
   ffgl.def               export plugMain
-  README.md              dokumentasi teknis lengkap
+  README.md              dokumentasi teknis
+  INSTALL.txt            file ini
 
 
 -----------------------------------------------------------
 1. SYARAT
 -----------------------------------------------------------
 - Windows 64-bit
-- Resolume Arena 7.3.1 atau lebih baru
-  (diuji di Resolume Arena 7.28.0)
-- Tidak perlu install apa pun. DLL sudah statically linked,
-  hanya butuh OPENGL32.dll dan KERNEL32.dll dari Windows.
+- Resolume Arena 7.3.1 atau lebih baru (diuji di 7.28.0)
+- GPU OpenGL 4.1+
+- Tidak perlu runtime tambahan (DLL statically linked)
 
 
 -----------------------------------------------------------
-2. INSTALASI CEPAT (cara paling mudah)
+2. INSTALASI
 -----------------------------------------------------------
-1) Tutup Resolume Arena jika sedang berjalan.
-
-2) Copy kedua file DLL dari folder  bin\  ke folder plugin
-   Resolume:
+1) Tutup Resolume Arena.
+2) Copy GltfLoader.dll ke folder plugin Resolume:
 
      C:\Users\<USERNAME>\Documents\Resolume Arena\Extra Effects
 
-   Pada komputer ini:
-
-     C:\Users\holut\OneDrive\Documents\Resolume Arena\Extra Effects
-
-   Copy:
-     - PulseWarp.dll
-     - MandalaGen.dll
-     - GltfLoader.dll
+   (buat folder "Extra Effects" jika belum ada)
 
 3) Jalankan Resolume Arena.
+4) Buka clip slot -> tab SOURCES -> pilih "glTF Loader".
 
-4) Plugin langsung tersedia:
-     Mandala Gen  -> tab SOURCES
-     Pulse Warp   -> daftar EFFECTS
-     glTF Loader  -> tab SOURCES
-
-   Catatan: plugin hanya dibaca saat Arena START.
-   Setelah menambah/mengganti DLL, Arena harus di-restart.
+Catatan: plugin hanya dibaca saat Arena start.
+Setelah menambah/mengganti DLL, Arena harus di-restart.
 
 
 -----------------------------------------------------------
-3. LOKASI PLUGIN LAIN (opsional)
+3. PARAMETER
 -----------------------------------------------------------
-Resolume juga membaca folder plugin tambahan yang didaftarkan di:
+FILE
+  ModelPath            file .glb / .gltf
+  Environment Map      .hdr/.jpg/.jpeg/.png/.bmp/.tga (equirect)
+  AlphaMapPath         mask alpha eksternal (png/jpg/tga/bmp)
 
-  Preferences > Plugins > FFGL Plugin Directories
+TRANSFORM
+  Position X/Y/Z       -3..3 (Z -8..8)
+  Rotation X/Y/Z       -180..180 derajat
+  Scale                0.05..5
+  Spin                 putaran per bar (BPM), 0 = off
+  Preview Cube         kubus pratinjau saat belum ada model
 
-Tambahkan folder mana pun, lalu restart Arena.
-Cocok kalau ingin menyimpan plugin di lokasi sendiri
-(misalnya folder ini: ...\Syntetika FFGL\bin).
+KAMERA
+  Camera Yaw/Pitch     -180..180 / -85..85
+  Camera Distance      0.3..4 (auto-fit dari bounds model)
+  Exposure             0.2..4 (tone map Reinhard + gamma)
 
+MATERIAL (global)
+  Roughness            0..2 (multiplier)
+  Metallic             0..2 (multiplier)
+  Opacity              0..1
+  Emission             0..8
+  Alpha Mode           Opaque / Alpha Test / Blend (default Alpha Test)
+  Alpha Cutoff         0..1
+  NormalStrength       0..2
 
------------------------------------------------------------
-4. CARA PAKAI
------------------------------------------------------------
-MANDALA GEN (source):
-  - Buka clip slot, klik Sources, pilih "Mandala Gen".
-  - Parameter:
-      Segments    2-24    jumlah lipatan kaleidoskop
-      RingFreq    1-30    kerapatan ring
-      Detail      0-8     distorsi sudut
-      Zoom        0.2-3   skala pattern
-      Hue         0-1     warna dasar
-      ColorSpeed  0-4     kecepatan cycling warna
+ANIMASI
+  Animation            0 = off, 1..N = indeks clip
+  AnimationSpeed       0..3
 
-  - Animasi mengikuti BPM komposisi otomatis (uniform "phase"),
-    jadi tidak perlu diatur manual. Ubah BPM di transport
-    Arena dan gerakannya ikut menyesuaikan.
+ENVIRONMENT
+  IBL Intensity        0..3
+  Env Rotation         -180..180
+  Env Mode             Auto / Procedural / Off
+  Show Environment Background
 
-PULSE WARP (effect):
-  - Tambahkan ke clip / layer / group / composition.
-  - Parameter:
-      Amount      0-1     kekuatan warp radial
-      Frequency   1-20    jumlah gelombang radial
-      Chroma      0-1     pemisahan warna (chromatic aberration)
-      Tint        RGB     warna highlight di puncak gelombang
+PERFORMA
+  Texture Quality      Full / Half / Quarter (VRAM 1x/4x/16x)
+  Render Scale         0.25..1.0 (resolusi render 3D)
 
-  - Pulsa bergerak 2 kali per bar (BPM synced).
-
-GLTF LOADER (source, masih tahap pengembangan):
-  - Buka clip slot, Sources, pilih "glTF Loader".
-  - Klik parameter "ModelPath" -> pilih file .gltf atau .glb.
-  - Indikator status di bagian atas output:
-      kuning = belum ada file
-      merah  = file tidak ditemukan / bukan glTF valid
-      hijau  = file valid dan terbaca
-
-  - Transform objek:
-      Position X/Y/Z     posisi (-3..3, Z -8..8)
-      Rotation X/Y/Z     rotasi derajat (-180..180)
-      Rotation Y default 28, Rotation X default -18
-      Scale              0.05..5
-      Spin (turns/bar)   rotasi otomatis sinkron BPM,
-                         0 = mati, 1 = 1 putaran per bar
-      Preview Cube       kubus pratinjau saat belum ada model
-
-  - Kamera 3D:
-      Camera Yaw         -180..180 (default 25)
-      Camera Pitch       -85..85 (default 15)
-      Camera Distance    0.3..4 (auto-fit dari bounds model)
-      Exposure           0.2..4 (default 1, tone map Reinhard)
-
-  - Semua transform dikirim sebagai mat4, berlaku untuk
-    preview cube maupun mesh glTF.
-  - Model glTF/GLB sekarang benar-benar digambar (VAO/VBO/EBO,
-    depth buffer, offscreen FBO + composite).
-  - Tekstur baseColor, normal map, metallic/roughness, occlusion
-    dan emissive sudah didukung (sesuai channel glTF: G=rough,
-    B=metal, R=occlusion). Shading memakai PBR (GGX) dengan
-    dua lampu + environment prosedural.
-  - Animasi skeletal sudah didukung: pilih clip lewat parameter
-    "Animation Clip" (0 = off, 1 = clip pertama, dst) dan atur
-    kecepatan lewat "Animation Speed" (0..3). Contoh Fox punya
-    3 clip: 1 Survey, 2 Walk, 3 Run.
-  - HDRI environment: pilih file .hdr lewat parameter "HdriPath",
-    atur kekuatan lewat "IBL Intensity" (0..3), tampilkan
-    background lewat "Show HDRI Background", dan putar arah
-    environment lewat "Environment Rotation" (-180..180).
-  - Environment Map sekarang juga menerima .jpg/.png/.bmp/.tga
-    (equirect). LDR dikonversi ke linear otomatis; gambar besar
-    (>4096 px) di-downsample.
-  - "Env Mode": Auto (file jika ada, kalau tidak prosedural),
-    Procedural (gradien sky/sun), atau Off (tanpa ambient).
-  - "Environment Rotation" berlaku untuk file maupun prosedural.
-  - Loading model/HDRI berjalan di background dan di-upload
-    bertahap (maksimal 4 ms per frame). Model baru muncul
-    beberapa frame setelah dipilih; model lama tetap tampil
-    sampai model baru siap.
-  - Performa:
-      Texture Quality   Full / Half / Quarter (VRAM 1x/4x/16x
-                        lebih hemat; reload otomatis)
-      Render Scale      0.25..1.0 (resolusi render 3D, fill-rate)
-  - Material (global, multiplier):
-      Roughness   0..2        Metallic 0..2
-      Opacity     0..1        Emission 0..8
-      Alpha Mode  Opaque / Alpha Test / Blend (default Alpha Test)
-      Alpha Cutoff 0..1
-      AlphaMapPath -> file PNG/JPG sebagai mask alpha eksternal
-  - Model yang sama dipakai di beberapa clip/layer hanya di-upload
-    sekali (resource sharing), jadi VRAM tidak berlipat.
-  - Belum ada: prefilter GGX/irradiance convolution penuh,
-    alpha blending, blend antar animasi, morph target.
+Catatan:
+- Loading model dan environment berjalan di background; model baru
+  muncul beberapa frame setelah dipilih, model lama tetap tampil.
+- Model yang sama dipakai di beberapa clip hanya di-upload sekali.
+- Slider material berlaku untuk semua material dalam model.
 
 
 -----------------------------------------------------------
-5. UNINSTALL
+4. BUILD DARI SOURCE
 -----------------------------------------------------------
-1) Tutup Resolume Arena.
-2) Hapus PulseWarp.dll dan MandalaGen.dll dari folder
-   Extra Effects.
-3) Jalankan Arena kembali.
-
-Catatan: kalau plugin sudah dipakai di sebuah komposisi,
-clip tersebut akan kosong/hitam setelah plugin dihapus.
-
-
------------------------------------------------------------
-6. BUILD SENDIRI DARI SOURCE
------------------------------------------------------------
-Syarat build:
-  - Visual Studio 2022 (MSVC x64) + CMake 3.20+
-
-Langkah (PowerShell):
+Syarat: Visual Studio 2022 (MSVC x64) + CMake 3.20+
 
   cd "C:\Users\holut\OneDrive\Desktop\Syntetika FFGL"
   cmake -S . -B build -G "Visual Studio 17 2022" -A x64
   cmake --build build --config Release
 
-Hasil DLL otomatis disalin ke folder  bin\ .
-Setelah itu ulangi langkah instalasi di atas.
+Hasil:
+  bin\GltfLoader.dll
+  build\Release\gltf_probe.exe (tool tes parser)
 
-Menambah plugin baru:
-  1. Copy folder plugins\PulseWarp menjadi plugins\NamaPlugin.
-  2. Ganti nama class, plugin ID (4 huruf unik) dan nama plugin.
-  3. Tambahkan baris di CMakeLists.txt:
-       add_ffgl_plugin(NamaPlugin plugins/NamaPlugin/NamaPlugin.cpp)
-  4. Build seperti di atas.
+Tes parser:
+  gltf_probe.exe assets\DamagedHelmet.glb
 
 
 -----------------------------------------------------------
-7. TROUBLESHOOTING
+5. TROUBLESHOOTING
 -----------------------------------------------------------
 Plugin tidak muncul:
-  - Pastikan DLL 64-bit (bukan 32-bit).
-  - Pastikan Arena sudah di-restart setelah copy DLL.
-  - Cek Windows tidak memblokir file (klik kanan DLL >
-    Properties > Unblock) jika hasil download.
-  - Cek Help > Show Log di Arena.
+  - Pastikan file 64-bit (paket ini sudah 64-bit).
+  - Restart Arena setelah copy DLL.
+  - Jika Windows memblokir: klik kanan DLL > Properties > Unblock.
+  - Cek Help > Show Log.
 
-Clip hitam setelah memakai plugin:
-  - Shader gagal compile di GPU tersebut. Cek log Arena.
-  - Coba update driver GPU (butuh OpenGL 4.1+).
+Clip hitam / model tidak tampil:
+  - Pastikan path model benar (.glb/.gltf).
+  - Model besar butuh beberapa frame (async upload).
+  - Coba Env Mode = Procedural untuk memastikan model sendiri
+    yang bermasalah atau environment-nya.
 
-Plugin terasa berat:
-  - Turunkan resolusi komposisi atau kurangi jumlah efek.
+Model transparan / bolong:
+  - Alpha Mode default Alpha Test (cutoff 0.5). Atur Alpha Cutoff
+    atau pilih Opaque bila tidak ingin cutout.
 
-Error "tidak bisa menimpa DLL" saat copy:
-  - Resolume masih berjalan dan mengunci DLL. Tutup Arena
-    dulu, lalu copy ulang.
+Performa berat:
+  - Turunkan Render Scale dan/atau Texture Quality.
+  - Matikan animasi jika tidak perlu.
 
-File glTF ditolak saat dipilih:
-  - Ekstensi file param harus didaftarkan tanpa titik
-    ("gltf","glb"), bukan (".gltf",".glb"). Sudah diperbaiki
-    di source GltfLoader.cpp.
+Tidak bisa menimpa DLL:
+  - Arena masih berjalan dan mengunci DLL. Tutup Arena dulu.
 
 
 -----------------------------------------------------------
-8. TEKNIS SINGKAT
+6. UNINSTALL
 -----------------------------------------------------------
-- Format   : FFGL 2.1 (FreeFrameGL), OpenGL 4.1 core
-- Tipe     : FF_SOURCE dan FF_EFFECT
-- Export   : plugMain
-- ID plugin: YNMG (Mandala Gen), YNPW (Pulse Warp)
+1) Tutup Resolume Arena.
+2) Hapus GltfLoader.dll dari folder Extra Effects.
+3) Jalankan Arena kembali.
+Clip yang memakai plugin ini akan menjadi hitam/kosong.
+
+
+-----------------------------------------------------------
+7. CATATAN TEKNIS
+-----------------------------------------------------------
+- Format  : FFGL (FreeFrameGL), plugin SOURCE
+- Export  : plugMain
+- Plugin ID: YNGL
 - Dependensi: OPENGL32.dll, KERNEL32.dll
-- Origin texture: kiri-bawah (OpenGL), alpha didukung
+- Origin texture FFGL: kiri-bawah (OpenGL)
+- Environment: RGB16F + mipmap; LDR dikonversi sRGB->linear di worker
+- Resource sharing mengasumsikan satu OpenGL context (kondisi Arena)
 
-Dokumentasi teknis lengkap ada di README.md.
+Keterbatasan versi ini:
+- Blend mode belum sorting primitive (pakai Alpha Test untuk cutout)
+- Maksimum 96 joint skinning per draw
+- CUBICSPLINE didekati linear
+- Belum ada shadow, bloom, LUT grading

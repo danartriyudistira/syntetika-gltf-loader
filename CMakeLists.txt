@@ -36,9 +36,6 @@ function(add_ffgl_plugin target)
     )
 endfunction()
 
-add_ffgl_plugin(PulseWarp  plugins/PulseWarp/PulseWarp.cpp)
-add_ffgl_plugin(MandalaGen  plugins/MandalaGen/MandalaGen.cpp)
-
 # ---------------------------------------------------------------------------
 # glTF Loader (header-only third party: glm + tinygltf)
 # ---------------------------------------------------------------------------

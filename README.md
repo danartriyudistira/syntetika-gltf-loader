@@ -1,20 +1,20 @@
-# FFGL Plugin Development — Catatan & Starter Project
+# Syntetika glTF Loader — FFGL Plugin untuk Resolume Arena
 
-Panduan ringkas sistem FFGL di Resolume Arena + dua plugin contoh yang sudah bisa di-build.
+Plugin FFGL **SOURCE** untuk merender model glTF/GLB 3D di Resolume Arena:
+PBR, animasi skeletal, IBL HDRI, dan kontrol material.
 
 ```
-ffgl-plugins/
-├─ CMakeLists.txt          # build semua plugin sekaligus
+Syntetika FFGL/
+├─ CMakeLists.txt          # build plugin + tool tes
 ├─ ffgl.def                # export plugMain (wajib)
 ├─ external/ffgl/          # FFGL SDK (resolume/ffgl master) + GLEW
 ├─ third_party/
 │  ├─ glm/                 # GLM 1.1.0 (header-only)
 │  └─ tinygltf/            # tinygltf 2.9.7 + json.hpp + stb_image.h
-├─ assets/                 # model uji (Box, Triangle, DamagedHelmet, Fox, BoomBox, NormalTest)
+├─ assets/                 # model uji (tidak di-commit, lihat assets/README.md)
 ├─ plugins/
-│  ├─ PulseWarp/           # contoh EFFECT  (BPM-synced radial warp)
-│  ├─ MandalaGen/          # contoh SOURCE  (generator mandala, BPM-synced)
-│  └─ GltfLoader/          # SOURCE 3D glTF/GLB (M1-M9: path, transform, parse, render, PBR, animation, HDRI)
+│  └─ GltfLoader/          # SOURCE 3D glTF/GLB (parse, render, PBR, animasi, IBL, alpha)
+├─ tests/                  # gltf_probe (parser test)
 └─ bin/                    # hasil build (DLL siap copy)
 ```
 
@@ -151,7 +151,7 @@ Prasyarat Windows: Visual Studio 2022 (MSVC x64), CMake ≥ 3.20. GLEW sudah dib
 cd "C:\Users\holut\OneDrive\Desktop\Syntetika FFGL"
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
-# hasil: bin\PulseWarp.dll, bin\MandalaGen.dll
+# hasil: bin\GltfLoader.dll (+ gltf_probe.exe untuk tes parser)
 ```
 
 Proyek ini memakai:
@@ -160,7 +160,7 @@ Proyek ini memakai:
 - Hanya dependensi `OPENGL32.dll` + `KERNEL32.dll` (sudah dicek via `dumpbin /dependents`).
 
 Untuk menambah plugin baru:
-1. Buat folder `plugins/NamaPlugin/NamaPlugin.cpp` (copy salah satu contoh).
+1. Buat folder `plugins/NamaPlugin/NamaPlugin.cpp` (lihat `GltfLoader` sebagai pola).
 2. Tambahkan `add_ffgl_plugin(NamaPlugin plugins/NamaPlugin/NamaPlugin.cpp)` di `CMakeLists.txt`.
 3. Ganti ID 4 huruf dan nama di `PluginInfo`, rename class.
 
@@ -177,8 +177,7 @@ C:\Users\holut\OneDrive\Documents\Resolume Arena\Extra Effects
 (Bisa juga folder lain yang didaftarkan di Preferences → FFGL Plugin Directories.)
 
 Lalu **restart Resolume**:
-- `MandalaGen` → tab **Sources** → "Mandala Gen"
-- `PulseWarp` → daftar **Effects** → "Pulse Warp"
+- `GltfLoader` → tab **Sources** → "glTF Loader"
 
 Debug:
 - `FFGLLog::LogToHost("pesan")` → muncul di log Resolume (Help → Show Log).
@@ -203,26 +202,9 @@ Debug:
 
 ---
 
-## 8. Contoh di project ini
+## 8. Plugin di project ini
 
-### PulseWarp (effect)
-- `Amount` 0..1 — kekuatan warp radial
-- `Frequency` 1..20 — jumlah gelombang radial
-- `Chroma` 0..1 — pemisahan warna radial
-- `Tint` (RGB) — warna glow di puncak gelombang
-- Animasi memakai `sin(r * Frequency * 2π - phase * 2π * 2)` → dua pulse per bar.
-
-### MandalaGen (source)
-- `Segments` 2..24 — jumlah lipatan kaleidoskop
-- `RingFreq` 1..30 — kerapatan ring
-- `Detail` 0..8 — distorsi sudut
-- `Zoom` 0.2..3
-- `Hue` 0..1, `ColorSpeed` 0..4 — cycling warna per bar (`phase`)
-- Output punya alpha (`mask`), jadi bisa di-blend di layer.
-
-Keduanya memakai `phase` sehingga langsung mengikuti BPM komposisi (120 BPM saat ini).
-
-### GltfLoader (source) — Milestone 1
+### GltfLoader (source)
 - Parameter `ModelPath` bertipe **FF_TYPE_FILE** (bukan TEXT) → Resolume menampilkan
   tombol pilih file dan menyimpan path di komposisi.
 - `ffglqs` belum punya wrapper untuk FF_TYPE_FILE, jadi param didaftarkan lewat
