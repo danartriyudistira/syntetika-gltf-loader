@@ -1,0 +1,25 @@
+# Build output
+build/
+out/
+*.obj
+*.pdb
+*.ilk
+*.exp
+
+# Local test assets (models/HDRIs are large; see assets/README.md)
+assets/*
+!assets/README.md
+
+# Visual Studio / IDE
+.vs/
+*.user
+*.suo
+*.VC.db
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Temporary
+*.log
