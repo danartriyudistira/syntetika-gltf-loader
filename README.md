@@ -13,7 +13,8 @@ Syntetika FFGL/
 │  └─ tinygltf/            # tinygltf 2.9.7 + json.hpp + stb_image.h
 ├─ assets/                 # model uji (tidak di-commit, lihat assets/README.md)
 ├─ plugins/
-│  └─ GltfLoader/          # SOURCE 3D glTF/GLB (parse, render, PBR, animasi, IBL, alpha)
+│  ├─ GltfLoader/          # SOURCE 3D glTF/GLB (PBR, animasi, IBL, alpha)
+│  └─ GltfPointCloud/      # EFFECT: render model sebagai point cloud di atas input
 ├─ tests/                  # gltf_probe (parser test)
 └─ bin/                    # hasil build (DLL siap copy)
 ```
@@ -151,7 +152,7 @@ Prasyarat Windows: Visual Studio 2022 (MSVC x64), CMake ≥ 3.20. GLEW sudah dib
 cd "C:\Users\holut\OneDrive\Desktop\Syntetika FFGL"
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
-# hasil: bin\GltfLoader.dll (+ gltf_probe.exe untuk tes parser)
+# hasil: bin\GltfLoader.dll, bin\GltfPointCloud.dll (+ gltf_probe.exe)
 ```
 
 Proyek ini memakai:
@@ -178,6 +179,7 @@ C:\Users\holut\OneDrive\Documents\Resolume Arena\Extra Effects
 
 Lalu **restart Resolume**:
 - `GltfLoader` → tab **Sources** → "glTF Loader"
+- `GltfPointCloud` → daftar **Effects** → "glTF Point Cloud"
 
 Debug:
 - `FFGLLog::LogToHost("pesan")` → muncul di log Resolume (Help → Show Log).
@@ -203,6 +205,14 @@ Debug:
 ---
 
 ## 8. Plugin di project ini
+
+### GltfPointCloud (effect)
+- Render model glTF sebagai titik (`GL_POINTS`), di atas input layer.
+- Parameter tambahan: `Point Size` (0.5–24), `Color Mode` (Position / Normal /
+  Depth / Mono), `Softness`, `Depth Range`.
+- Parameter bersama effect: `Show Input` (video sebagai background),
+  `Input Opacity`, transform, kamera, animasi, Texture Quality, Render Scale.
+- Sumber input: video clip, Video Router, gambar, dsb.
 
 ### GltfLoader (source)
 - Parameter `ModelPath` bertipe **FF_TYPE_FILE** (bukan TEXT) → Resolume menampilkan

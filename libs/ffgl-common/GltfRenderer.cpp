@@ -323,11 +323,86 @@ void main()
 const char* kCompositeFragmentShader = R"(#version 410 core
 in vec2 uv;
 uniform sampler2D uTexture;
+uniform vec2 uMaxUV;
+uniform float uAlpha;
 out vec4 fragColor;
 
 void main()
 {
-	fragColor = texture( uTexture, uv );
+	vec4 texel = texture( uTexture, uv * uMaxUV );
+	fragColor = vec4( texel.rgb, texel.a * uAlpha );
+}
+)";
+
+const char* kPointVertexShader = R"(#version 410 core
+layout( location = 0 ) in vec3 aPosition;
+layout( location = 1 ) in vec3 aNormal;
+layout( location = 5 ) in uvec4 aJoints;
+layout( location = 6 ) in vec4 aWeights;
+
+uniform mat4 uModel;
+uniform mat4 uMVP;
+uniform mat3 uNormalMatrix;
+uniform mat4 uJoints[96];
+uniform bool uSkinned;
+uniform float uPointSize;
+uniform int uColorMode;
+uniform vec3 uCameraPos;
+uniform float uDepthScale;
+
+out vec3 vColor;
+
+void main()
+{
+	vec4 position = vec4( aPosition, 1.0 );
+	vec3 normal   = aNormal;
+
+	if( uSkinned )
+	{
+		mat4 skin = aWeights.x * uJoints[ aJoints.x ]
+		          + aWeights.y * uJoints[ aJoints.y ]
+		          + aWeights.z * uJoints[ aJoints.z ]
+		          + aWeights.w * uJoints[ aJoints.w ];
+		position = skin * position;
+		normal   = mat3( skin ) * normal;
+	}
+
+	vec4 world = uModel * position;
+	gl_Position  = uMVP * position;
+	gl_PointSize = uPointSize;
+
+	vec3 color;
+	if( uColorMode == 1 )
+		color = normalize( uNormalMatrix * normal ) * 0.5 + 0.5;
+	else if( uColorMode == 2 )
+	{
+		float dist = clamp( length( uCameraPos - world.xyz ) * uDepthScale, 0.0, 1.0 );
+		color = vec3( 1.0 - dist, 0.35 + 0.65 * ( 1.0 - dist ), dist );
+	}
+	else if( uColorMode == 3 )
+		color = vec3( 0.85, 0.87, 0.9 );
+	else
+		color = position.xyz * 0.5 + 0.5;
+
+	vColor = color;
+}
+)";
+
+const char* kPointFragmentShader = R"(#version 410 core
+in vec3 vColor;
+uniform float uSoftness;
+out vec4 fragColor;
+
+void main()
+{
+	vec2 coord = gl_PointCoord * 2.0 - 1.0;
+	float radius = length( coord );
+	float edge   = mix( 0.98, 0.2, clamp( uSoftness, 0.0, 1.0 ) );
+	float alpha  = 1.0 - smoothstep( edge, 1.0, radius );
+	if( alpha <= 0.002 )
+		discard;
+
+	fragColor = vec4( vColor, alpha );
 }
 )";
 
@@ -491,6 +566,7 @@ bool GltfRenderer::StepUpload( const GltfScene& scene, double budgetSeconds )
 
 			GltfGpuPrimitive gpu;
 			gpu.indexCount = static_cast< GLsizei >( primitive.indices.size() );
+			gpu.vertexCount = static_cast< GLsizei >( primitive.vertices.size() );
 			gpu.material   = primitive.material;
 
 			glGenVertexArrays( 1, &gpu.vao );
@@ -719,6 +795,7 @@ void GltfRenderer::Release()
 		meshShader.FreeGLResources();
 		compositeShader.FreeGLResources();
 		backgroundShader.FreeGLResources();
+		pointShader.FreeGLResources();
 		shadersReady = false;
 	}
 
@@ -859,6 +936,12 @@ bool GltfRenderer::EnsureShaders( std::string& error )
 	if( !backgroundShader.Compile( kBackgroundVertexShader, kBackgroundFragmentShader ) )
 	{
 		error = "background shader failed to compile";
+		return false;
+	}
+
+	if( !pointShader.Compile( kPointVertexShader, kPointFragmentShader ) )
+	{
+		error = "point shader failed to compile";
 		return false;
 	}
 
@@ -1164,6 +1247,83 @@ void GltfRenderer::Render( ProcessOpenGLStruct* pGL, const GltfScene& scene, con
 	glCullFace( GL_BACK );
 	glFrontFace( GL_CCW );
 
+	if( params.renderMode == 1 )
+	{
+		ffglex::ScopedShaderBinding pointBinding( pointShader.GetGLID() );
+
+		const GLint pointModelLocation = pointShader.FindUniform( "uModel" );
+		const GLint pointMvpLocation = pointShader.FindUniform( "uMVP" );
+		const GLint pointNormalLocation = pointShader.FindUniform( "uNormalMatrix" );
+		const GLint pointSkinnedLocation = pointShader.FindUniform( "uSkinned" );
+		const GLint pointJointsLocation = pointShader.FindUniform( "uJoints" );
+		const GLint pointSizeLocation = pointShader.FindUniform( "uPointSize" );
+		const GLint pointColorModeLocation = pointShader.FindUniform( "uColorMode" );
+		const GLint pointCameraLocation = pointShader.FindUniform( "uCameraPos" );
+		const GLint pointDepthScaleLocation = pointShader.FindUniform( "uDepthScale" );
+		const GLint pointSoftnessLocation = pointShader.FindUniform( "uSoftness" );
+
+		if( pointSizeLocation >= 0 )
+			glUniform1f( pointSizeLocation, params.pointSize );
+		if( pointColorModeLocation >= 0 )
+			glUniform1i( pointColorModeLocation, params.pointColorMode );
+		if( pointCameraLocation >= 0 )
+			glUniform3f( pointCameraLocation, eye.x, eye.y, eye.z );
+		if( pointDepthScaleLocation >= 0 )
+			glUniform1f( pointDepthScaleLocation, params.pointDepthScale );
+		if( pointSoftnessLocation >= 0 )
+			glUniform1f( pointSoftnessLocation, params.pointSoftness );
+
+		glEnable( GL_PROGRAM_POINT_SIZE );
+		glEnable( GL_BLEND );
+		glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
+		glDepthMask( GL_TRUE );
+		glDisable( GL_CULL_FACE );
+
+		for( size_t drawIndex = 0; drawIndex < scene.drawItems.size(); ++drawIndex )
+		{
+			const GltfDrawItem& item = scene.drawItems[ drawIndex ];
+			if( item.mesh >= lookup.size() || item.primitive >= lookup[ item.mesh ].size() )
+				continue;
+
+			const int gpuIndex = lookup[ item.mesh ][ item.primitive ];
+			if( gpuIndex < 0 )
+				continue;
+
+			const GltfGpuPrimitive& gpu = primitives[ static_cast< size_t >( gpuIndex ) ];
+
+			glm::mat4 world = ( drawIndex < drawWorld.size() ? drawWorld[ drawIndex ] : item.transform ) * params.model;
+			glm::mat4 itemMvp = projection * view * world;
+			glm::mat3 itemNormal( glm::transpose( glm::inverse( glm::mat3( world ) ) ) );
+
+			const uint32_t jointCountForDraw = ( drawIndex < paletteCount.size() ) ? paletteCount[ drawIndex ] : 0;
+			const bool skinned = jointCountForDraw > 0;
+
+			if( pointSkinnedLocation >= 0 )
+				glUniform1i( pointSkinnedLocation, skinned ? 1 : 0 );
+
+			if( skinned && pointJointsLocation >= 0 )
+			{
+				const GLsizei jointCount = std::min< GLsizei >( static_cast< GLsizei >( jointCountForDraw ), 96 );
+				glUniformMatrix4fv( pointJointsLocation, jointCount, GL_FALSE,
+				                    reinterpret_cast< const GLfloat* >( paletteFlat.data() + paletteOffset[ drawIndex ] ) );
+			}
+
+			if( pointModelLocation >= 0 )
+				glUniformMatrix4fv( pointModelLocation, 1, GL_FALSE, glm::value_ptr( world ) );
+			if( pointMvpLocation >= 0 )
+				glUniformMatrix4fv( pointMvpLocation, 1, GL_FALSE, glm::value_ptr( itemMvp ) );
+			if( pointNormalLocation >= 0 )
+				glUniformMatrix3fv( pointNormalLocation, 1, GL_FALSE, glm::value_ptr( itemNormal ) );
+
+			glBindVertexArray( gpu.vao );
+			glDrawArrays( GL_POINTS, 0, gpu.vertexCount );
+		}
+
+		glBindVertexArray( 0 );
+		glDisable( GL_PROGRAM_POINT_SIZE );
+		glDisable( GL_BLEND );
+	}
+	else
 	{
 		ffglex::ScopedShaderBinding shaderBinding( meshShader.GetGLID() );
 
@@ -1473,13 +1633,51 @@ void GltfRenderer::Render( ProcessOpenGLStruct* pGL, const GltfScene& scene, con
 		ffglex::ScopedSamplerActivation activateSampler( 0 );
 
 		const GLint textureLocation = compositeShader.FindUniform( "uTexture" );
+		const GLint maxUVLocation = compositeShader.FindUniform( "uMaxUV" );
+		const GLint alphaLocation = compositeShader.FindUniform( "uAlpha" );
+
 		if( textureLocation >= 0 )
 			glUniform1i( textureLocation, 0 );
 
-		glActiveTexture( GL_TEXTURE0 );
-		glBindTexture( GL_TEXTURE_2D, framebuffer.GetTextureInfo().Handle );
-		quad.Draw();
-		glBindTexture( GL_TEXTURE_2D, 0 );
+		// Effect mode: draw the host input first, then composite the model on top.
+		if( params.inputTexture != 0 && params.showInput )
+		{
+			glDisable( GL_BLEND );
+			if( maxUVLocation >= 0 )
+				glUniform2f( maxUVLocation, params.inputMaxUV.x, params.inputMaxUV.y );
+			if( alphaLocation >= 0 )
+				glUniform1f( alphaLocation, params.inputOpacity );
+
+			glActiveTexture( GL_TEXTURE0 );
+			glBindTexture( GL_TEXTURE_2D, params.inputTexture );
+			quad.Draw();
+			glBindTexture( GL_TEXTURE_2D, 0 );
+
+			glEnable( GL_BLEND );
+			glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
+
+			if( maxUVLocation >= 0 )
+				glUniform2f( maxUVLocation, 1.0f, 1.0f );
+			if( alphaLocation >= 0 )
+				glUniform1f( alphaLocation, 1.0f );
+
+			glBindTexture( GL_TEXTURE_2D, framebuffer.GetTextureInfo().Handle );
+			quad.Draw();
+			glBindTexture( GL_TEXTURE_2D, 0 );
+			glDisable( GL_BLEND );
+		}
+		else
+		{
+			if( maxUVLocation >= 0 )
+				glUniform2f( maxUVLocation, 1.0f, 1.0f );
+			if( alphaLocation >= 0 )
+				glUniform1f( alphaLocation, 1.0f );
+
+			glActiveTexture( GL_TEXTURE0 );
+			glBindTexture( GL_TEXTURE_2D, framebuffer.GetTextureInfo().Handle );
+			quad.Draw();
+			glBindTexture( GL_TEXTURE_2D, 0 );
+		}
 	}
 
 	// --- restore host state ---

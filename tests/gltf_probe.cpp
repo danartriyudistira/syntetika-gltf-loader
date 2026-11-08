@@ -1,6 +1,6 @@
 // gltf_probe.cpp - console harness for the glTF parser (Milestone 2 testing).
 // Not part of the plugin. Build target: gltf_probe
-#include "plugins/GltfLoader/GltfModel.h"
+#include "GltfModel.h"
 
 #include <cmath>
 #include <cstdio>

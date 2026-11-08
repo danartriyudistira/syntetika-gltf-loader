@@ -4,16 +4,19 @@
 ===========================================================
 
 Isi folder proyek:
-  bin\GltfLoader.dll     plugin SOURCE (hasil build)
-  plugins\GltfLoader\    source code plugin
-  third_party\           glm + tinygltf + stb_image (header-only)
-  external\ffgl\         FFGL SDK + GLEW
-  assets\                model uji (tidak di-commit, lihat assets\README.md)
-  tests\gltf_probe.cpp   tool tes parser glTF
-  CMakeLists.txt         build script
-  ffgl.def               export plugMain
-  README.md              dokumentasi teknis
-  INSTALL.txt            file ini
+  bin\GltfLoader.dll       plugin SOURCE (hasil build)
+  bin\GltfPointCloud.dll   plugin EFFECT point cloud (hasil build)
+  libs\ffgl-common\        core bersama: parsing, renderer, base effect
+  plugins\GltfLoader\      entry plugin source
+  plugins\GltfPointCloud\  entry plugin effect
+  third_party\             glm + tinygltf + stb_image (header-only)
+  external\ffgl\           FFGL SDK + GLEW
+  assets\                  model uji (tidak di-commit, lihat assets\README.md)
+  tests\gltf_probe.cpp     tool tes parser glTF
+  CMakeLists.txt           build script
+  ffgl.def                 export plugMain
+  README.md                dokumentasi teknis
+  INSTALL.txt              file ini
 
 
 -----------------------------------------------------------
@@ -36,7 +39,9 @@ Isi folder proyek:
    (buat folder "Extra Effects" jika belum ada)
 
 3) Jalankan Resolume Arena.
-4) Buka clip slot -> tab SOURCES -> pilih "glTF Loader".
+4) Buka clip slot -> tab SOURCES -> pilih "glTF Loader":
+     source: pilih model lewat ModelPath.
+   Untuk point cloud: tambahkan effect "glTF Point Cloud" pada layer/clip.
 
 Catatan: plugin hanya dibaca saat Arena start.
 Setelah menambah/mengganti DLL, Arena harus di-restart.
@@ -85,6 +90,16 @@ PERFORMA
   Texture Quality      Full / Half / Quarter (VRAM 1x/4x/16x)
   Render Scale         0.25..1.0 (resolusi render 3D)
 
+PLUGIN EFFECT: glTF POINT CLOUD
+  ModelPath            model yang dirender sebagai titik
+  Point Size           0.5..24
+  Color Mode           Position / Normal / Depth / Mono
+  Softness             0..1 (bentuk titik)
+  Depth Range          0.5..20 (skala warna depth)
+  Show Input           tampilkan video input sebagai background
+  Input Opacity        0..1
+  + transform, kamera, animasi, Texture Quality, Render Scale
+
 Catatan:
 - Loading model dan environment berjalan di background; model baru
   muncul beberapa frame setelah dipilih, model lama tetap tampil.
@@ -103,6 +118,7 @@ Syarat: Visual Studio 2022 (MSVC x64) + CMake 3.20+
 
 Hasil:
   bin\GltfLoader.dll
+  bin\GltfPointCloud.dll
   build\Release\gltf_probe.exe (tool tes parser)
 
 Tes parser:

@@ -41,41 +41,38 @@ endfunction()
 # ---------------------------------------------------------------------------
 set(THIRD_PARTY ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 
-add_ffgl_plugin(GltfLoader
-    plugins/GltfLoader/GltfLoader.cpp
-    plugins/GltfLoader/GltfModel.cpp
-    plugins/GltfLoader/GltfRenderer.cpp
-    plugins/GltfLoader/tinygltf_impl.cpp
+# Shared 3D core: parsing + GPU renderer, used by all glTF plugins.
+add_library(ffgl_common STATIC
+    libs/ffgl-common/GltfModel.cpp
+    libs/ffgl-common/GltfRenderer.cpp
+    libs/ffgl-common/GltfEffectBase.cpp
+    libs/ffgl-common/tinygltf_impl.cpp
 )
-target_include_directories(GltfLoader PRIVATE
+target_include_directories(ffgl_common PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/libs/ffgl-common
     ${THIRD_PARTY}/glm
     ${THIRD_PARTY}/tinygltf
 )
-target_compile_definitions(GltfLoader PRIVATE
+target_link_libraries(ffgl_common PUBLIC ffgl_sdk)
+target_compile_definitions(ffgl_common PUBLIC
     TINYGLTF_NO_STB_IMAGE_WRITE
     GLM_FORCE_CTOR_INIT
     GLM_ENABLE_EXPERIMENTAL
 )
-target_compile_options(GltfLoader PRIVATE /bigobj)
+target_compile_options(ffgl_common PRIVATE /bigobj)
+
+add_ffgl_plugin(GltfLoader plugins/GltfLoader/GltfLoader.cpp)
+target_link_libraries(GltfLoader PRIVATE ffgl_common)
+
+add_ffgl_plugin(GltfPointCloud plugins/GltfPointCloud/PointCloud.cpp)
+target_link_libraries(GltfPointCloud PRIVATE ffgl_common)
 
 # ---------------------------------------------------------------------------
 # Console tool: parse a glTF/GLB and print scene statistics (no OpenGL).
 #   cmake --build build --config Release --target gltf_probe
 #   build\Release\gltf_probe.exe assets\Box.glb
 # ---------------------------------------------------------------------------
-add_executable(gltf_probe
-    tests/gltf_probe.cpp
-    plugins/GltfLoader/GltfModel.cpp
-    plugins/GltfLoader/tinygltf_impl.cpp
-)
-target_include_directories(gltf_probe PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}
-    ${THIRD_PARTY}/glm
-    ${THIRD_PARTY}/tinygltf
-)
-target_compile_definitions(gltf_probe PRIVATE
-    TINYGLTF_NO_STB_IMAGE_WRITE
-    GLM_FORCE_CTOR_INIT
-    GLM_ENABLE_EXPERIMENTAL
-)
+add_executable(gltf_probe tests/gltf_probe.cpp)
+target_include_directories(gltf_probe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(gltf_probe PRIVATE ffgl_common)
 target_compile_options(gltf_probe PRIVATE /bigobj)

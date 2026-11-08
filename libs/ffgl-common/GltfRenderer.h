@@ -37,6 +37,19 @@ struct GltfRenderParams
 	float emissionBoost{ 1.0f };
 	float alphaCutoff{ 0.5f };
 	int alphaMode{ 1 }; // 0 = opaque, 1 = alpha test, 2 = blend
+
+	// Technique selection (effects)
+	int renderMode{ 0 }; // 0 = PBR mesh, 1 = point cloud
+	float pointSize{ 3.0f };
+	int pointColorMode{ 0 }; // 0 position, 1 normal, 2 depth, 3 mono
+	float pointSoftness{ 0.5f };
+	float pointDepthScale{ 1.0f };
+
+	// Host input (effects)
+	GLuint inputTexture{ 0 };
+	glm::vec2 inputMaxUV{ 1.0f, 1.0f };
+	bool showInput{ true };
+	float inputOpacity{ 1.0f };
 };
 
 struct GltfGpuPrimitive
@@ -45,6 +58,7 @@ struct GltfGpuPrimitive
 	GLuint vbo{ 0 };
 	GLuint ebo{ 0 };
 	GLsizei indexCount{ 0 };
+	GLsizei vertexCount{ 0 };
 	int32_t material{ -1 };
 };
 
@@ -144,6 +158,7 @@ private:
 	ffglex::FFGLShader meshShader;
 	ffglex::FFGLShader compositeShader;
 	ffglex::FFGLShader backgroundShader;
+	ffglex::FFGLShader pointShader;
 	ffglex::FFGLScreenQuad quad;
 	ffglex::FFGLFBO framebuffer;
 
