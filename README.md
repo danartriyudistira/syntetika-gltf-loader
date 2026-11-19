@@ -4,7 +4,7 @@ Plugin FFGL **SOURCE** untuk merender model glTF/GLB 3D di Resolume Arena:
 PBR, animasi skeletal, IBL HDRI, dan kontrol material.
 
 ```
-Syntetika FFGL/
+resolume GLTF Loader/
 ├─ CMakeLists.txt          # build plugin + tool tes
 ├─ ffgl.def                # export plugMain (wajib)
 ├─ external/ffgl/          # FFGL SDK (resolume/ffgl master) + GLEW
@@ -148,7 +148,7 @@ Yang perlu diingat:
 Prasyarat Windows: Visual Studio 2022 (MSVC x64), CMake ≥ 3.20. GLEW sudah dibundel di SDK.
 
 ```powershell
-cd "C:\Users\holut\OneDrive\Desktop\Syntetika FFGL"
+cd "E:\RESOLUME PLUGINS\resolume GLTF Loader"
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
 # hasil: bin\GltfLoader.dll (+ gltf_probe.exe)
