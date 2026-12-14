@@ -1,13 +1,14 @@
 ===========================================================
  SYNTETIKA glTF LOADER - PLUGIN RESOLUME ARENA
  Instalasi & Panduan Singkat
- Versi 1.1.0
+ Versi 1.1.1
 ===========================================================
 
 Isi paket:
-  GltfLoader.dll       plugin SOURCE untuk Resolume Arena
-  INSTALL-RELEASE.txt  file ini
-  README.md            dokumentasi teknis
+  Syntetika-GltfLoader-Setup-v1.1.1.exe   Installer otomatis Windows
+  GltfLoader.dll                          Plugin SOURCE untuk Resolume Arena
+  INSTALL-RELEASE.txt                     File ini
+  README.md                               Dokumentasi teknis
 
 
 -----------------------------------------------------------
@@ -22,6 +23,14 @@ Isi paket:
 -----------------------------------------------------------
 2. INSTALASI
 -----------------------------------------------------------
+Cara A — Installer Otomatis (.exe):
+1) Tutup Resolume Arena.
+2) Jalankan Syntetika-GltfLoader-Setup-v1.1.1.exe.
+3) Klik Next -> Install (otomatis mendeteksi folder
+   Documents\Resolume Arena\Extra Effects).
+4) Jalankan Resolume Arena -> tab SOURCES -> "glTF Loader".
+
+Cara B — Manual (.zip):
 1) Tutup Resolume Arena.
 2) Copy GltfLoader.dll ke folder plugin Resolume:
 
